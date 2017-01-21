@@ -4,6 +4,8 @@
 GamesPred was developed to provide predictions of how a game released on Steam will be successful. This includes games not yet announced. The average number of concurrent players in 2 months after the release is used to measure a game's success. This has been calculated from steamcharts.com for roughly 4,600 games which are used to make predictions about new games. Free-to-play and Early Access titles were left out of the study and it is therefore recommended not to use this tool on them. In addition, only games from a developer/publisher with at least 2 games in the database can be reliably predicted. The application notifies you immediately if this condition is not satisfied.
 
 ##Installation
+The project was tested on Windows 10 and Xubuntu 16.04.
+
 Requirements:
 
 Essential for predictions:  
@@ -12,46 +14,66 @@ R: https://cran.r-project.org/mirrors.html
 Required for re-evaluation:  
 Java: https://java.com/en/download/
 
+Recommended:  
+RStudio: https://www.rstudio.com/products/rstudio/download/
+
 Download the project from GitHub to a desired location  
 
 ##Usage
-cd to the download location
-
-    cd <path_to_download>/GamesPred  
 
 ###Predictions
 
-If R is in your PATH variable, you can simply run
+####Via RStudio
+Using RStudio makes the whole process a lot easier, without requiring root privileges / administrator rights.
 
-    R -e "install.packages('shiny')"  
+* Install [RStudio](https://www.rstudio.com/products/rstudio/download/) if you have not yet done so.
+* Open "app.R" in RStudio.
+* Use "getwd()" in the console to check whether the working directory is set to the "GamesPred-master" project root folder.
+* If not, go to Session -> Set Working Directory -> To Source File Location.
+* Click "Run App" at the top of the code panel. Click "Yes" when asked to install shiny.
+* RStudio will now install required packages. If the app refuses to launch, restart RStudio and try again as there may be a temporary problem with the CRAN repository.
 
-Otherwise (typically on Windows), you need to specify the R bin location. E.g.:
+####Via Terminal
+cd to the download location
 
-    "C:\Program Files\R\R-3.3.2\bin\R.exe" -e "install.packages('shiny')"
+    cd <path_to_download>/GamesPred-master
+
+Note: There may be a problem with the "slam" package on unix-based systems, hence you may want to install it manually before proceeding:
+
+	sudo apt-get install r-cran-slam
+
+Install required packages:
+
+Unix-based systems:
+
+    sudo R -e "source('./Init.R'); Init()"
+
+On Windows, you need to specify the R bin location. E.g.:*
+
+    "C:\Program Files\R\R-3.3.2\bin\R.exe" -e "source('./Init.R'); Init()"
 
 You can run the prediction app via
 
     R -e "shiny::runApp('./', launch.browser=TRUE)"
 
+*Note: By default, R installs packages to "C:/Program Files/R/R-version/library" and will require administrator rights.
 
 ###Download/Evaluation:
 
-    R
+Either run R in terminal or open RStudio with working directory set to the "GamesPred-master" project root folder
+
     source("./Evaluation.main.R")
     Evaluate()
 
-However, I recommend using an IDE such as [RStudio](https://www.rstudio.com/products/rstudio/download/) for anything other than running the prediction app
+####"Evaluate" function description
 
-####Evaluate
-
-Download and process data  
-Create train-validation-test splits and perform evaluation
+Download and process data, create train-validation-test splits and perform evaluation
 
 Usage:  
 Evaluate(update = FALSE, split = c(0.60, 0.20, 0.20), mode = "reg", intervals = c(20), seed = 61, top.terms = 50)
 
 Arguments:  
-update - whether data should be updated/downloaded  
+update - whether data should be updated/downloaded  (the whole process may take up to 2 days if no data is present due to API's traffic limitations)
 split - how dataset should be split into train, validation, and test set  
 mode - "reg" for regression or "class" for classification  
 intervals - players are split into classes which are then used for classification and are also balanced  
